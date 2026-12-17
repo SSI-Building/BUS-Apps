@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ออกแบบผิวทางคอนกรีต วิธี PCA (Portland Cement Association)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #dc2626;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .svg-chart-text {
+      font-family: 'Sarabun', sans-serif;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- 1. HEADER                                                             -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-red-600 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M3 21h18" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-snug">
+            ออกแบบผิวทางคอนกรีต วิธี PCA (Portland Cement Association)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300">
+            คำนวณตารางความล้า 7 ช่อง อัตโนมัติ พร้อมกราฟอ่านค่าความเค้น รูปที่ 9.4 (เพลาเดี่ยว) และ รูปที่ 9.5 (เพลาคู่)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadEx91" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>โหลดตัวอย่างที่ 9.1 (ตามหนังสือ)</span>
+        </button>
+        <button id="btnOpenRefModal" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>เปิดดูตารางอ้างอิง (9.1–9.4)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- 2. SUMMARY BANNER (4 KPI CARDS)                                       -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1: Trial Thickness d -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">1. ความหนาที่ทดสอบ (d)</span>
+          <span id="sumDInch" class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">7.0 นิ้ว</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="sumDCm" class="text-3xl font-extrabold text-slate-900">17.5</span>
+          <span class="text-sm font-semibold text-slate-600">ซม.</span>
+        </div>
+        <div class="flex items-center gap-1.5 pt-1">
+          <button id="btnDMinus" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition">- 0.5 ซม.</button>
+          <button id="btnDPlus" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition">+ 0.5 ซม.</button>
+          <button id="btnAutoD" type="button" class="ml-auto px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition shadow-sm">Auto</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Fatigue % -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">2. ร้อยละความล้ารวม</span>
+          <span id="sumFatigueLimitLabel" class="text-[11px] font-semibold text-slate-500">เกณฑ์ ≤ 125%</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="sumFatiguePct" class="text-3xl font-extrabold text-slate-900">0.0%</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+          <div id="sumFatigueBar" class="h-2.5 rounded-full bg-emerald-500 transition-all duration-300" style="width: 50%"></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Design Status -->
+      <div id="sumStatusCard" class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-4 flex flex-col justify-between gap-2">
+        <span class="text-xs font-bold text-slate-500">3. สถานะการออกแบบ</span>
+        <div class="flex items-center gap-2">
+          <span id="sumStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-extrabold">
+            ✓ ผ่านเกณฑ์ (OK)
+          </span>
+        </div>
+        <p id="sumStatusNote" class="text-[11px] text-slate-500">ความล้ารวมอยู่ในเกณฑ์ที่ยอมให้</p>
+      </div>
+
+      <!-- Card 4: Design Trucks -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500">4. ปริมาณรถบรรทุกออกแบบ</span>
+          <span id="sumModeTag" class="text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-100">โหมดตำรา</span>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="sumDesignTrucks" class="text-3xl font-extrabold text-slate-900">60</span>
+          <span id="sumDesignTrucksUnit" class="text-xs font-semibold text-slate-600">คัน/วัน/ทิศทาง</span>
+        </div>
+        <p id="sumDesignLifeNote" class="text-[11px] text-slate-500">อายุออกแบบ 40 ปี • ตัวคูณ 1.5</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PART 1: PARAMETERS & TRAFFIC (2 COLUMNS)                           -->
+    <!-- ===================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column (5 cols): Concrete, Subgrade & Design Criteria -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">คุณสมบัติคอนกรีต ดินฐานราก และเกณฑ์ออกแบบ</h2>
+        </div>
+
+        <!-- Thickness d -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inD" class="text-xs font-semibold text-slate-800">1. ความหนาพื้นคอนกรีตสมมติ (d)</label>
+            <span id="convD" class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">7.00 นิ้ว</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <input id="sliderD" type="range" min="10" max="30" step="0.5" value="17.5" class="w-full" />
+            <div class="relative w-24 shrink-0">
+              <input id="inD" type="number" min="10" max="30" step="0.5" value="17.5"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900 text-right pr-8 outline-none focus:border-red-500" />
+              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">ซม.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MR -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <label for="inMR" class="text-xs font-semibold text-slate-800">2. โมดูลัสแตกหักของคอนกรีต (MR)</label>
+            <span id="convMR" class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">654 psi</span>
+          </div>
+          <div class="relative">
+            <input id="inMR" type="number" min="25" max="70" step="1" value="46"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-900 text-right pr-20 outline-none focus:border-red-500" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">กก./ตร.ซม.</span>
+          </div>
+          <p class="text-[10px] text-slate-500">ปกติคอนกรีตงานทางมีค่า MR ประมาณ 40 – 50 กก./ตร.ซม. (600 – 700 psi)</p>
+        </div>
+
+        <!-- Subgrade k + Table 9.4 Helper -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <label for="inK" class="text-xs font-semibold text-slate-800">3. โมดูลัสแรงต้านทานของดิน (k)</label>
+            <span id="convK" class="text-[11px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded">160.7 pci</span>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-5 relative">
+              <input id="inK" type="number" min="1.4" max="16.8" step="0.1" value="4.5"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900 text-right pr-14 outline-none focus:border-red-500" />
+              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">กก./ลบ.ซม.</span>
+            </div>
+            <select id="selSoilK" class="col-span-7 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 outline-none">
+              <option value="">-- เลือกชนิดดิน (ตาราง 9.4) --</option>
+              <option value="2.1">ดินเหนียวพลาสติก (2.1)</option>
+              <option value="4.2">ฝุ่นและดินเหนียวฝุ่น (4.2)</option>
+              <option value="7.0">ทราย, กรวดผสมดินเหนียว (7.0)</option>
+              <option value="8.4">กรวด (8.4)</option>
+              <option value="11.2">CTB หรือ ATB (11.2)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Impact Factor & Fatigue Limit -->
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="inImpact" class="block text-xs font-semibold text-slate-800 mb-1">4. แรงกระแทก (Impact)</label>
+            <input id="inImpact" type="number" min="1.0" max="1.5" step="0.05" value="1.20"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-900 text-right outline-none focus:border-red-500" />
+            <p class="text-[10px] text-slate-500 mt-0.5">มาตรฐาน PCA = 1.20 (+20%)</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-1">5. เกณฑ์ความล้ายอมให้</label>
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+              <button id="btnLim125" type="button" class="py-1 rounded-md text-xs font-bold bg-slate-900 text-white shadow-sm">125%</button>
+              <button id="btnLim100" type="button" class="py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900">100%</button>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-0.5">ตามตำรา PCA ยอมให้ ≤ 125%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (7 cols): Traffic Data (2 Tabs) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Tab Header -->
+        <div class="bg-slate-900 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h2 class="text-sm font-bold text-white">ข้อมูลปริมาณจราจร (Traffic Data)</h2>
+          <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700 self-start sm:self-auto">
+            <button id="tabTextbook" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm">
+              ตามตำราเรียน (ตาราง 9.2–9.3)
+            </button>
+            <button id="tabFactory" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white">
+              รถบรรทุกจริงในโรงงาน
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab A: Textbook Mode -->
+        <div id="panelTextbook" class="p-5 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="inAdt" class="block text-xs font-semibold text-slate-700 mb-1">ADT (2 ทิศทาง)</label>
+              <input id="inAdt" type="number" min="10" max="50000" step="10" value="400"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900 text-right outline-none focus:border-blue-500" />
+              <p class="text-[10px] text-slate-500 mt-0.5">คัน/วัน</p>
+            </div>
+            <div>
+              <label for="inPctTruck" class="block text-xs font-semibold text-slate-700 mb-1">% รถบรรทุกหนัก</label>
+              <input id="inPctTruck" type="number" min="1" max="100" step="1" value="20"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-900 text-right outline-none focus:border-blue-500" />
+              <p class="text-[10px] text-slate-500 mt-0.5">ร้อยละ (%)</p>
+            </div>
+            <div>
+              <label for="selGrowth" class="block text-xs font-semibold text-slate-700 mb-1">อัตราเพิ่มจราจร/ปี</label>
+              <select id="selGrowth" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-blue-500">
+                <option value="0">0%</option>
+                <option value="1">1.0%</option>
+                <option value="1.5">1.5%</option>
+                <option value="2" selected>2.0%</option>
+                <option value="2.5">2.5%</option>
+                <option value="3">3.0%</option>
+                <option value="3.5">3.5%</option>
+                <option value="4">4.0%</option>
+                <option value="4.5">4.5%</option>
+                <option value="5">5.0%</option>
+                <option value="5.5">5.5%</option>
+                <option value="6">6.0%</option>
+              </select>
+              <p class="text-[10px] text-slate-500 mt-0.5">ตามตารางที่ 9.3</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">อายุออกแบบ</label>
+              <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button id="btnLife20" type="button" class="py-1 rounded text-xs font-bold text-slate-600 hover:text-slate-900">20 ปี</button>
+                <button id="btnLife40" type="button" class="py-1 rounded text-xs font-bold bg-slate-900 text-white shadow-sm">40 ปี</button>
+              </div>
+              <p id="outGrowthFactor" class="text-[10px] text-blue-700 font-semibold mt-0.5">ตัวคูณ = 1.5</p>
+            </div>
+          </div>
+
+          <!-- Formula Box -->
+          <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-950 space-y-1">
+            <p class="font-bold">สูตรคำนวณปริมาณรถบรรทุกออกแบบ (ทิศทางเดียว):</p>
+            <p id="textbookFormulaLine" class="font-mono text-[11px] sm:text-xs bg-white px-3 py-1.5 rounded-lg border border-blue-200 text-slate-800">
+              รถบรรทุก = (0.20 × 400 × 1.5) / 2 = 60.0 คัน/วัน/ทิศทาง
+            </p>
+            <p class="text-[11px] text-blue-800">
+              * โปรแกรมดึงสัดส่วนการกระจายน้ำหนักเพลาจาก <strong>ตารางที่ 9.2</strong> มาสร้างตารางความล้า 7 ช่องด้านล่างให้อัตโนมัติ
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab B: Factory Custom Mode -->
+        <div id="panelFactory" class="hidden p-5 space-y-4">
+          <!-- Presets -->
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-900">เพิ่มรถบรรทุกมาตรฐานไทย (นับเฉพาะขาเข้าที่บรรทุกหนัก):</p>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-slate-500">จำนวน:</span>
+                <input id="facPresetCount" type="number" min="1" max="500" value="10"
+                  class="w-16 rounded border border-slate-300 px-2 py-0.5 text-right font-bold outline-none" />
+                <span class="text-slate-500">คัน/วัน</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-fpreset="22w" class="btn-fac-preset px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] font-semibold text-slate-800 transition">
+                + รถ 22 ล้อ น้ำมัน (50.5 ตัน)
+              </button>
+              <button type="button" data-fpreset="18w" class="btn-fac-preset px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] font-semibold text-slate-800 transition">
+                + รถ 18 ล้อ กึ่งพ่วง (45 ตัน)
+              </button>
+              <button type="button" data-fpreset="10w" class="btn-fac-preset px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] font-semibold text-slate-800 transition">
+                + รถ 10 ล้อ (25 ตัน)
+              </button>
+              <button type="button" data-fpreset="6w" class="btn-fac-preset px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[11px] font-semibold text-slate-800 transition">
+                + รถ 6 ล้อ (15 ตัน)
+              </button>
+            </div>
+            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">
+              * หมายเหตุรถ 22 ล้อ: กราฟ PCA พ.ศ. 2509 มีเฉพาะเพลาเดี่ยวและเพลาคู่ จึงแปลงเพลาสาม 25 ตัน เป็น 1.5 ชุดเพลาคู่ 16.7 ตัน (สามารถแก้ไขตัวเลขในตารางได้อิสระ)
+            </p>
+          </div>
+
+          <!-- Factory Years & Growth -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="facYears" class="block text-[11px] font-semibold text-slate-700 mb-1">อายุออกแบบ (ปี)</label>
+              <input id="facYears" type="number" min="1" max="50" step="1" value="20"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-right outline-none" />
+            </div>
+            <div>
+              <label for="facGrowth" class="block text-[11px] font-semibold text-slate-700 mb-1">อัตราเติบโต (% ต่อปี)</label>
+              <input id="facGrowth" type="number" min="0" max="15" step="0.5" value="2.0"
+                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-right outline-none" />
+            </div>
+            <div class="flex items-end gap-1.5">
+              <button id="btnAddFacRow" type="button" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">+ เพิ่มเพลา</button>
+              <button id="btnClearFacRows" type="button" class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 text-xs font-semibold">ล้าง</button>
+            </div>
+          </div>
+
+          <!-- Custom Axle Table -->
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-48 overflow-y-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2 px-2.5 font-semibold">ชนิดเพลา</th>
+                  <th class="py-2 px-2.5 font-semibold text-right">น้ำหนักเพลา (ตัน)</th>
+                  <th class="py-2 px-2.5 font-semibold text-right">เที่ยว/วัน (ช่องออกแบบ)</th>
+                  <th class="py-2 px-2 text-center">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="facTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. PART 2: 7-COLUMN PCA FATIGUE TABLE                                 -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">ตารางคำนวณความล้า 7 ช่อง (PCA Fatigue Analysis)</h2>
+          <p class="text-[11px] text-slate-300">คลิกที่แถวใดก็ได้ในตาราง เพื่อลากเส้นอ่านค่าความเค้นสดๆ บนกราฟรูปที่ 9.4 / 9.5 ด้านล่าง</p>
+        </div>
+        <span class="text-xs text-amber-300 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700 font-semibold">
+          T = เพลาคู่ (รูป 9.5) &nbsp;|&nbsp; S = เพลาเดี่ยว (รูป 9.4)
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-center border-collapse">
+          <thead class="bg-slate-100 text-slate-800 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-2 font-bold border-r border-slate-200">1<br /><span class="text-[11px] font-semibold">น้ำหนักเพลา (ตัน)</span></th>
+              <th class="py-2.5 px-2 font-bold border-r border-slate-200">2<br /><span id="thCol2" class="text-[11px] font-semibold">ประมาณการบดทับใน 40 ปี</span></th>
+              <th class="py-2.5 px-2 font-bold border-r border-slate-200">3<br /><span id="thCol3" class="text-[11px] font-semibold">น้ำหนักเพลา × 1.2 (ตัน)</span></th>
+              <th class="py-2.5 px-2 font-bold border-r border-slate-200">4<br /><span class="text-[11px] font-semibold">ความเค้น (กก./ตร.ซม.)</span></th>
+              <th class="py-2.5 px-2 font-bold border-r border-slate-200">5<br /><span class="text-[11px] font-semibold">อัตราส่วนความเค้น</span></th>
+              <th class="py-2.5 px-2 font-bold border-r border-slate-200">6<br /><span class="text-[11px] font-semibold">การบดทับที่ยอมให้</span></th>
+              <th class="py-2.5 px-2 font-bold">7<br /><span class="text-[11px] font-semibold">ร้อยละความล้า (%)</span></th>
+            </tr>
+          </thead>
+          <tbody id="fatigueTableBody" class="divide-y divide-slate-100"></tbody>
+          <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-slate-900">
+            <tr>
+              <td colspan="6" class="py-2.5 px-4 text-right">รวมร้อยละความล้าที่เกิดขึ้น =</td>
+              <td id="footTotalFatigue" class="py-2.5 px-3 text-base text-red-600">0.0%</td>
+            </tr>
+            <tr class="border-t border-slate-200 text-xs text-slate-600">
+              <td colspan="6" class="py-2 px-4 text-right">ความล้าที่ยอมให้ =</td>
+              <td id="footAllowFatigue" class="py-2 px-3">125%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. PART 3: INTERACTIVE PCA DESIGN CHARTS (FIG. 9.4 & 9.5)             -->
+    <!-- ===================================================================== -->
+    <section id="chartSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4 scroll-mt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <h2 id="chartHeaderTitle" class="text-sm sm:text-base font-bold text-slate-900">
+            รูปที่ 9.5 PCA Design Chart (2509) สำหรับเพลาคู่ (Tandem Axle)
+          </h2>
+          <p id="chartTraceSubtitle" class="text-xs text-slate-500">
+            กำลังแสดงเส้นอ่านค่า: น้ำหนักเพลา = 24.6 ตัน • k = 4.5 กก./ลบ.ซม. • d = 17.5 ซม. → ความเค้น = 31.1 กก./ตร.ซม.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="btnChartSingle" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+              รูปที่ 9.4 เพลาเดี่ยว (S)
+            </button>
+            <button id="btnChartTandem" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm">
+              รูปที่ 9.5 เพลาคู่ (T)
+            </button>
+          </div>
+          <button id="btnExportPng" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">
+            <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>บันทึกภาพกราฟ (PNG 2x)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- High-Res Interactive SVG -->
+      <div class="w-full overflow-x-auto">
+        <svg id="pcaChartSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 990"
+          class="w-full h-auto max-w-[900px] mx-auto block bg-white rounded-xl">
+          <defs>
+            <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+            </marker>
+            <filter id="textHalo" x="-15%" y="-15%" width="130%" height="130%">
+              <feFlood flood-color="#ffffff" flood-opacity="0.92" result="bg" />
+              <feMerge>
+                <feMergeNode in="bg" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <clipPath id="topGraphClip">
+              <rect x="110" y="45" width="700" height="490" />
+            </clipPath>
+          </defs>
+          <rect x="0" y="0" width="940" height="990" fill="#ffffff" />
+          <g id="layerStaticChart"></g>
+          <g id="layerDynamicTrace"></g>
+        </svg>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 6. PART 4: REFERENCE TABLES MODAL (TABLES 9.1 - 9.4)                  -->
+  <!-- ===================================================================== -->
+  <div id="refModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-bold">ตารางอ้างอิงตามตำราเรียน บทที่ 9 (ตารางที่ 9.1 – 9.4)</h3>
+        <button id="btnCloseRefModal" type="button" class="text-slate-300 hover:text-white font-bold text-lg px-2">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-6 text-xs">
+        <!-- Table 9.1 -->
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm mb-2">ตารางที่ 9.1 ค่าอัตราส่วนความเค้น (Stress Ratio) และจำนวนครั้งการบดทับที่ยอมให้ (SR &lt; 0.51 = Unlimited)</h4>
+          <div id="modalTable91" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Table 9.2 -->
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm mb-2">ตารางที่ 9.2 ค่าการกระจายน้ำหนักเพลาของรถบรรทุก (จำนวนเพลาต่อรถบรรทุก 100 คัน)</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-center border-collapse">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3">ช่วงน้ำหนักเพลา ตัน (ปอนด์ × 1,000)</th>
+                  <th class="py-2 px-3">ค่าเฉลี่ย (ตัน)</th>
+                  <th class="py-2 px-3">เพลาเดี่ยว (S)</th>
+                  <th class="py-2 px-3">เพลาคู่ (T)</th>
+                </tr>
+              </thead>
+              <tbody id="modalTable92" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 9.3 & 9.4 side-by-side -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-2">ตารางที่ 9.3 อัตราการเพิ่มปริมาณจราจรกับตัวคูณปรับค่า</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-center border-collapse">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2">อัตราเพิ่ม/ปี (%)</th>
+                    <th class="py-2 px-2">ตัวคูณที่ 20 ปี</th>
+                    <th class="py-2 px-2">ตัวคูณที่ 40 ปี</th>
+                  </tr>
+                </thead>
+                <tbody id="modalTable93" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-2">ตารางที่ 9.4 ค่าโมดูลัสแรงต้านทานของดิน (k) โดยประมาณ</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3">ชนิดของดิน</th>
+                    <th class="py-2 px-3 text-right">k กก./ลบ.ซม. (pci)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="py-2 px-3">ดินเหนียวพลาสติก (plastic clays)</td><td class="py-2 px-3 text-right font-semibold">1.4 – 2.8 (50 – 100)</td></tr>
+                  <tr><td class="py-2 px-3">ฝุ่นและดินเหนียวฝุ่น (silts and silty clays)</td><td class="py-2 px-3 text-right font-semibold">2.8 – 5.6 (100 – 200)</td></tr>
+                  <tr><td class="py-2 px-3">ทราย, กรวดผสมดินเหนียว (sand, clayey gravels)</td><td class="py-2 px-3 text-right font-semibold">5.6 – 8.4 (200 – 300)</td></tr>
+                  <tr><td class="py-2 px-3">กรวด (gravels)</td><td class="py-2 px-3 text-right font-semibold">8.4+ (300+)</td></tr>
+                  <tr><td class="py-2 px-3">CTB หรือ ATB</td><td class="py-2 px-3 text-right font-semibold">11.2+ (400+)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PCA (1966 / พ.ศ. 2509) Rigid Pavement Design Engine
+     * Exact Tables 9.1–9.4 + Digitized Fig. 9.4 (Single) & Fig. 9.5 (Tandem)
+     * =========================================================================
+     */
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    // --- Table 9.1: Stress Ratio -> Allowable Repetitions ---
+    const TABLE_9_1 = {
+      '0.51': 400000, '0.52': 300000, '0.53': 240000, '0.54': 180000, '0.55': 130000,
+      '0.56': 100000, '0.57': 75000,  '0.58': 57000,  '0.59': 42000,  '0.60': 32000,
+      '0.61': 24000,  '0.62': 18000,  '0.63': 14000,  '0.64': 11000,  '0.65': 8000,
+      '0.66': 6000,   '0.67': 4500,   '0.68': 3500,   '0.69': 2500,   '0.70': 2000,
+      '0.71': 1500,   '0.72': 1100,   '0.73': 850,    '0.74': 650,    '0.75': 490,
+      '0.76': 360,    '0.77': 270,    '0.78': 210,    '0.79': 160,    '0.80': 120,
+      '0.81': 90,     '0.82': 70,     '0.83': 50,     '0.84': 40,     '0.85': 30
+    };
+
+    // --- Table 9.2: Truck Axle Distribution (per 100 trucks) ---
+    const TABLE_9_2_RAW = [
+      { range: '5.5 – 6.4 (12 – 14)',   mid: 5.9,  s: 8.0, t: null },
+      { range: '6.4 – 7.3 (14 – 16)',   mid: 6.8,  s: 7.3, t: null },
+      { range: '7.3 – 8.2 (16 – 18)',   mid: 7.7,  s: 6.1, t: null },
+      { range: '8.2 – 9.1 (18 – 20)',   mid: 8.6,  s: 5.4, t: null },
+      { range: '9.1 – 10.0 (20 – 22)',  mid: 9.5,  s: 3.2, t: 5.2 },
+      { range: '10.0 – 10.9 (22 – 24)', mid: 10.4, s: null, t: 7.6 },
+      { range: '10.9 – 11.8 (24 – 26)', mid: 11.3, s: null, t: 8.4 },
+      { range: '11.8 – 12.7 (26 – 28)', mid: 12.2, s: null, t: 9.0 },
+      { range: '12.7 – 13.6 (28 – 30)', mid: 13.1, s: null, t: 11.2 },
+      { range: '13.6 – 14.5 (30 – 32)', mid: 14.0, s: null, t: 9.4 },
+      { range: '14.5 – 15.4 (32 – 34)', mid: 14.9, s: null, t: 1.8 },
+      { range: '15.4 – 16.3 (34 – 36)', mid: 15.8, s: null, t: 1.4 },
+      { range: '16.3 – 17.2 (36 – 38)', mid: 16.7, s: null, t: 0.9 },
+      { range: '17.2 – 18.1 (38 – 40)', mid: 17.6, s: null, t: 1.0 },
+      { range: '18.1 – 19.1 (40 – 42)', mid: 18.5, s: null, t: 0.1 },
+      { range: '19.1 – 20.0 (42 – 44)', mid: 19.5, s: null, t: 0.1 },
+      { range: '20.0 – 20.9 (44 – 46)', mid: 20.5, s: null, t: 0.1 }
+    ];
+
+    // Ordered rows matching Example 9.1 (Tandem 20.5 -> 14.0, then Single 9.5 -> 7.7)
+    const TEXTBOOK_ROWS = [
+      { type: 'T', weight: 20.5, per100: 0.1 },
+      { type: 'T', weight: 19.5, per100: 0.1 },
+      { type: 'T', weight: 18.5, per100: 0.1 },
+      { type: 'T', weight: 17.6, per100: 1.0 },
+      { type: 'T', weight: 16.7, per100: 0.9 },
+      { type: 'T', weight: 15.8, per100: 1.4 },
+      { type: 'T', weight: 14.9, per100: 1.8 },
+      { type: 'T', weight: 14.0, per100: 9.4 },
+      { type: 'S', weight: 9.5,  per100: 3.2 },
+      { type: 'S', weight: 8.6,  per100: 5.4 },
+      { type: 'S', weight: 7.7,  per100: 6.1 }
+    ];
+
+    // --- Table 9.3: Traffic Growth Factors ---
+    const TABLE_9_3 = {
+      '0':   { y20: 1.0, y40: 1.0 },
+      '1':   { y20: 1.2, y40: 1.2 },
+      '1.5': { y20: 1.3, y40: 1.3 },
+      '2':   { y20: 1.5, y40: 1.5 },
+      '2.5': { y20: 1.6, y40: 1.7 },
+      '3':   { y20: 1.8, y40: 1.9 },
+      '3.5': { y20: 2.0, y40: 2.2 },
+      '4':   { y20: 2.2, y40: 2.5 },
+      '4.5': { y20: 2.4, y40: 2.8 },
+      '5':   { y20: 2.7, y40: 3.2 },
+      '5.5': { y20: 2.9, y40: 3.6 },
+      '6':   { y20: 3.2, y40: 4.1 }
+    };
+
+    // =========================================================================
+    // DIGITIZED PCA CHARTS (FIG. 9.4 SINGLE AXLE & FIG. 9.5 TANDEM AXLE)
+    // =========================================================================
+    const CHART = {
+      leftX: 110, rightX: 810, width: 700,
+      topY: 45, botY: 535, height: 490,
+      nomoTopY: 572, nomoBotY: 812, nomoHeight: 240
+    };
+
+    const uToX = (u) => CHART.leftX + u * (CHART.width / 10);
+    const stressToY = (s) => CHART.botY - ((s - 250) / 350) * CHART.height;
+
+    const K600_POW = Math.pow(600, -0.25);
+    const K50_POW = Math.pow(50, -0.25);
+    const tkWestergaard = (kPci) => (Math.pow(kPci, -0.25) - K600_POW) / (K50_POW - K600_POW);
+    const kyLog = (kPci) => Math.log(600 / kPci) / Math.log(600 / 50);
+
+    function interpAnchors(anchors, x) {
+      if (x <= anchors[0][0]) {
+        const [x0, y0] = anchors[0], [x1, y1] = anchors[1];
+        return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+      }
+      const last = anchors.length - 1;
+      if (x >= anchors[last][0]) {
+        const [x0, y0] = anchors[last - 1], [x1, y1] = anchors[last];
+        return y1 + ((x - x1) / (x1 - x0)) * (y1 - y0);
+      }
+      for (let i = 0; i < last; i++) {
+        const [x0, y0] = anchors[i], [x1, y1] = anchors[i + 1];
+        if (x >= x0 && x <= x1) return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+      }
+      return anchors[last][1];
+    }
+
+    // Fig. 9.4 Single Axle Data
+    const SINGLE_TON_TO_KIP = [[4.5, 10], [9, 20], [14, 30], [18, 40], [23, 50]];
+    const SINGLE_U_TOP = [[10, 0.85], [20, 2.05], [30, 3.10], [40, 4.00], [50, 4.82]];
+    const SINGLE_U_BOT = [[10, 2.15], [20, 4.10], [30, 6.00], [40, 8.05], [50, 10.05]];
+    const SINGLE_CURVES = {
+      4:  [[0.32, 250], [0.67, 300], [1.02, 350], [1.38, 400], [1.73, 450], [2.08, 500], [2.43, 550], [2.78, 600]],
+      5:  [[1.05, 250], [1.52, 300], [2.00, 350], [2.48, 400], [2.95, 450], [3.40, 500], [3.85, 550], [4.28, 600]],
+      6:  [[1.82, 250], [2.40, 300], [2.98, 350], [3.52, 400], [4.05, 450], [4.58, 500], [5.08, 550], [5.58, 600]],
+      7:  [[2.60, 250], [3.30, 300], [4.00, 350], [4.68, 400], [5.35, 450], [6.00, 500], [6.62, 550], [7.22, 600]],
+      8:  [[3.35, 250], [4.03, 300], [4.36, 325], [4.78, 350], [5.60, 400], [6.48, 450], [7.38, 500], [8.30, 550], [9.22, 600]],
+      9:  [[4.05, 250], [4.95, 300], [5.92, 350], [6.95, 400], [8.02, 450], [9.12, 500], [10.00, 538]],
+      10: [[4.78, 250], [5.85, 300], [6.98, 350], [8.18, 400], [9.45, 450], [10.00, 470]],
+      11: [[5.45, 250], [6.70, 300], [8.05, 350], [9.50, 400], [10.00, 415]],
+      12: [[6.00, 250], [7.50, 300], [9.15, 350], [10.00, 372]]
+    };
+
+    // Fig. 9.5 Tandem Axle Data
+    const TANDEM_CURVES = {
+      4:  [[0.14, 250], [0.47, 300], [0.80, 350], [1.14, 400], [1.48, 450], [1.81, 500], [2.13, 550], [2.43, 600]],
+      5:  [[0.72, 250], [1.13, 300], [1.54, 350], [1.96, 400], [2.38, 450], [2.80, 500], [3.21, 550], [3.62, 600]],
+      6:  [[1.38, 250], [1.85, 300], [2.33, 350], [2.81, 400], [3.30, 450], [3.79, 500], [4.29, 550], [4.78, 600]],
+      7:  [[2.02, 250], [2.57, 300], [3.12, 350], [3.68, 400], [4.25, 450], [4.82, 500], [5.40, 550], [5.98, 600]],
+      8:  [[2.66, 250], [3.23, 300], [3.52, 325], [3.82, 350], [4.46, 400], [5.12, 450], [5.80, 500], [6.48, 550], [7.18, 600]],
+      9:  [[3.28, 250], [3.96, 300], [4.66, 350], [5.38, 400], [6.14, 450], [6.92, 500], [7.72, 550], [8.55, 600]],
+      10: [[3.90, 250], [4.68, 300], [5.50, 350], [6.36, 400], [7.26, 450], [8.18, 500], [9.12, 550], [10.00, 595]],
+      11: [[4.50, 250], [5.40, 300], [6.32, 350], [7.28, 400], [8.28, 450], [9.32, 500], [10.00, 533]],
+      12: [[5.08, 250], [6.08, 300], [7.10, 350], [8.16, 400], [9.28, 450], [10.00, 479]]
+    };
+
+    function evalSolidU(curvesObj, dInt, stress) {
+      const pts = curvesObj[dInt];
+      if (stress <= pts[0][1]) {
+        const [u0, s0] = pts[0], [u1, s1] = pts[1];
+        return u0 + ((stress - s0) / (s1 - s0)) * (u1 - u0);
+      }
+      const last = pts.length - 1;
+      if (stress >= pts[last][1]) {
+        const [u0, s0] = pts[last - 1], [u1, s1] = pts[last];
+        return u1 + ((stress - s1) / (s1 - s0)) * (u1 - u0);
+      }
+      for (let i = 0; i < last; i++) {
+        const [u0, s0] = pts[i], [u1, s1] = pts[i + 1];
+        if (stress >= s0 && stress <= s1) return u0 + ((stress - s0) / (s1 - s0)) * (u1 - u0);
+      }
+      return pts[last][0];
+    }
+
+    function evalCurveU(type, dInch, stress) {
+      const curves = type === 'S' ? SINGLE_CURVES : TANDEM_CURVES;
+      const c = Math.max(4, Math.min(12, dInch));
+      const dL = Math.floor(c), dH = Math.ceil(c);
+      if (dL === dH) return evalSolidU(curves, dL, stress);
+      const frac = c - dL;
+      return evalSolidU(curves, dL, stress) * (1 - frac) + evalSolidU(curves, dH, stress) * frac;
+    }
+
+    function solveStressFromU(type, dInch, targetU) {
+      let lo = 40, hi = 1200;
+      for (let i = 0; i < 60; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (evalCurveU(type, dInch, mid) < targetU) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) * 0.5;
+    }
+
+    function computePcaStress(type, loadTons, kKgCm3, dCm) {
+      const kPci = Math.max(50, Math.min(600, kKgCm3 / 0.028));
+      const dInch = dCm / 2.5;
+      let pKips, uVal, uBot;
+      if (type === 'S') {
+        pKips = interpAnchors(SINGLE_TON_TO_KIP, loadTons);
+        const tk = tkWestergaard(kPci);
+        const ut = interpAnchors(SINGLE_U_TOP, pKips);
+        uBot = interpAnchors(SINGLE_U_BOT, pKips);
+        uVal = ut + tk * (uBot - ut);
+      } else {
+        pKips = loadTons / 0.45;
+        const ky = kyLog(kPci);
+        const ut = 0.70 + ((pKips - 20) / 80) * 4.20;
+        uBot = 2.28 + ((pKips - 20) / 80) * 7.70;
+        uVal = ut + ky * (uBot - ut);
+      }
+      const stressPsi = solveStressFromU(type, dInch, uVal);
+      const stressKgCm2 = stressPsi * 0.070307;
+      return { pKips, kPci, dInch, uVal, uBot, stressPsi, stressKgCm2 };
+    }
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      trafficMode: 'textbook', // 'textbook' or 'factory'
+      designLife: 40,
+      fatigueLimit: 125,
+      chartType: 'T',          // 'S' or 'T'
+      selectedRowIdx: 0,
+      computedRows: [],
+      factoryRows: [
+        { type: 'S', weight: 5.5, passes: 10 },
+        { type: 'T', weight: 20.0, passes: 10 },
+        { type: 'T', weight: 16.7, passes: 15 }
+      ]
+    };
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    // =========================================================================
+    // CORE CALCULATION (7-COLUMN FATIGUE TABLE)
+    // =========================================================================
+    function computeDesign(overrideD = null) {
+      const dCm = overrideD !== null ? overrideD : Math.max(10, Math.min(30, parseFloat(document.getElementById('inD').value) || 17.5));
+      const mr = Math.max(20, parseFloat(document.getElementById('inMR').value) || 46);
+      const k = Math.max(1.4, Math.min(16.8, parseFloat(document.getElementById('inK').value) || 4.5));
+      const impact = Math.max(1.0, parseFloat(document.getElementById('inImpact').value) || 1.2);
+
+      let years, factor, oneWayTrucks, sourceRows;
+      if (state.trafficMode === 'textbook') {
+        const adt = Math.max(1, parseFloat(document.getElementById('inAdt').value) || 400);
+        const pct = Math.max(0.1, parseFloat(document.getElementById('inPctTruck').value) || 20);
+        const gKey = document.getElementById('selGrowth').value;
+        years = state.designLife;
+        factor = years === 20 ? TABLE_9_3[gKey].y20 : TABLE_9_3[gKey].y40;
+        oneWayTrucks = ((pct / 100) * adt * factor) / 2;
+        sourceRows = TEXTBOOK_ROWS.map((r) => ({
+          type: r.type,
+          weight: r.weight,
+          passesTotal: Math.round(r.per100 * (oneWayTrucks / 100) * 365 * years)
+        }));
+      } else {
+        years = Math.max(1, parseInt(document.getElementById('facYears').value, 10) || 20);
+        const rPct = Math.max(0, parseFloat(document.getElementById('facGrowth').value) || 0) / 100;
+        factor = rPct === 0 ? 1.0 : ((Math.pow(1 + rPct, years) - 1) / rPct) / years;
+        oneWayTrucks = state.factoryRows.reduce((s, r) => s + r.passes, 0);
+        sourceRows = state.factoryRows.map((r) => ({
+          type: r.type,
+          weight: r.weight,
+          passesTotal: Math.round(r.passes * 365 * years * factor)
+        }));
+      }
+
+      let totalFatigue = 0;
+      let exceedsTable = false;
+
+      const rows = sourceRows.map((r) => {
+        const loadImpact = r.weight * impact;
+        const calc = computePcaStress(r.type, loadImpact, k, dCm);
+        const stress = calc.stressKgCm2;
+        const srRaw = stress / mr;
+        const srKey = (Math.round(srRaw * 100) / 100).toFixed(2);
+
+        let allowText = 'Unlimited';
+        let allowNum = Infinity;
+        let fatiguePct = 0;
+
+        if (parseFloat(srKey) < 0.51) {
+          allowText = 'Unlimited';
+          allowNum = Infinity;
+          fatiguePct = 0;
+        } else if (parseFloat(srKey) <= 0.85) {
+          allowNum = TABLE_9_1[srKey];
+          allowText = allowNum.toLocaleString('en-US');
+          fatiguePct = (r.passesTotal / allowNum) * 100;
+          totalFatigue += fatiguePct;
+        } else {
+          allowText = '< 30 (เกินตาราง)';
+          allowNum = 0;
+          fatiguePct = Infinity;
+          exceedsTable = true;
+        }
+
+        return {
+          ...r,
+          loadImpact,
+          stress,
+          stressPsi: calc.stressPsi,
+          sr: parseFloat(srKey),
+          allowText,
+          allowNum,
+          fatiguePct,
+          calc
+        };
+      });
+
+      const isPass = !exceedsTable && totalFatigue <= state.fatigueLimit;
+      return { dCm, mr, k, impact, years, factor, oneWayTrucks, rows, totalFatigue, exceedsTable, isPass };
+    }
+
+    function updateAll() {
+      const res = computeDesign();
+      state.computedRows = res.rows;
+      if (state.selectedRowIdx >= res.rows.length) state.selectedRowIdx = 0;
+
+      // Update unit conversions & summary cards
+      document.getElementById('convD').textContent = `${(res.dCm / 2.5).toFixed(2)} นิ้ว`;
+      document.getElementById('convMR').textContent = `${Math.round(res.mr * 14.2233)} psi`;
+      document.getElementById('convK').textContent = `${(res.k / 0.028).toFixed(1)} pci`;
+
+      document.getElementById('sumDCm').textContent = res.dCm.toFixed(1);
+      document.getElementById('sumDInch').textContent = `${(res.dCm / 2.5).toFixed(1)} นิ้ว`;
+      document.getElementById('sumFatigueLimitLabel').textContent = `เกณฑ์ ≤ ${state.fatigueLimit}%`;
+
+      const pctText = res.exceedsTable ? '> 999%' : `${res.totalFatigue.toFixed(1)}%`;
+      document.getElementById('sumFatiguePct').textContent = pctText;
+      document.getElementById('sumFatiguePct').className = res.isPass
+        ? 'text-3xl font-extrabold text-emerald-700'
+        : 'text-3xl font-extrabold text-red-600';
+
+      const barW = res.exceedsTable ? 100 : Math.min(100, (res.totalFatigue / state.fatigueLimit) * 100);
+      const bar = document.getElementById('sumFatigueBar');
+      bar.style.width = `${barW}%`;
+      bar.className = res.isPass
+        ? 'h-2.5 rounded-full bg-emerald-500 transition-all duration-300'
+        : 'h-2.5 rounded-full bg-red-600 transition-all duration-300';
+
+      // Status card
+      const stCard = document.getElementById('sumStatusCard');
+      const stBadge = document.getElementById('sumStatusBadge');
+      const stNote = document.getElementById('sumStatusNote');
+      if (res.isPass) {
+        stCard.className = 'bg-white rounded-2xl shadow-sm border border-emerald-200 p-4 flex flex-col justify-between gap-2';
+        stBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-sm font-extrabold';
+        stBadge.textContent = '✓ ผ่านเกณฑ์ (OK)';
+        stNote.textContent = `ความล้ารวม ${res.totalFatigue.toFixed(1)}% ≤ ${state.fatigueLimit}%`;
+      } else {
+        stCard.className = 'bg-white rounded-2xl shadow-sm border border-red-200 p-4 flex flex-col justify-between gap-2';
+        stBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-100 text-red-700 text-sm font-extrabold';
+        stBadge.textContent = '✕ ไม่ผ่าน (เพิ่มความหนา)';
+        stNote.textContent = res.exceedsTable ? 'มีกลุ่มเพลาที่อัตราส่วนความเค้น > 0.85' : `ความล้ารวมเกินเกณฑ์ ${state.fatigueLimit}%`;
+      }
+
+      // Design trucks card & textbook formula
+      document.getElementById('sumModeTag').textContent = state.trafficMode === 'textbook' ? 'โหมดตำรา' : 'โหมดโรงงาน';
+      document.getElementById('sumDesignTrucks').textContent = res.oneWayTrucks.toFixed(state.trafficMode === 'textbook' ? 1 : 0);
+      document.getElementById('sumDesignTrucksUnit').textContent = state.trafficMode === 'textbook' ? 'คัน/วัน/ทิศทาง' : 'เที่ยวเพลา/วัน';
+      document.getElementById('sumDesignLifeNote').textContent = `อายุออกแบบ ${res.years} ปี • ตัวคูณ ${res.factor.toFixed(2)}`;
+
+      if (state.trafficMode === 'textbook') {
+        const adt = parseFloat(document.getElementById('inAdt').value) || 400;
+        const pct = parseFloat(document.getElementById('inPctTruck').value) || 20;
+        document.getElementById('outGrowthFactor').textContent = `ตัวคูณ = ${res.factor.toFixed(1)}`;
+        document.getElementById('textbookFormulaLine').textContent =
+          `รถบรรทุก = (${(pct / 100).toFixed(2)} × ${adt} × ${res.factor.toFixed(1)}) / 2 = ${res.oneWayTrucks.toFixed(1)} คัน/วัน/ทิศทาง`;
+      }
+
+      // Update 7-column table headers & rows
+      document.getElementById('thCol2').textContent = `ประมาณการบดทับใน ${res.years} ปี (a)`;
+      document.getElementById('thCol3').textContent = `น้ำหนักเพลา × ${res.impact.toFixed(2)} (ตัน)`;
+      document.getElementById('footTotalFatigue').textContent = pctText;
+      document.getElementById('footTotalFatigue').className = res.isPass ? 'py-2.5 px-3 text-base text-emerald-700' : 'py-2.5 px-3 text-base text-red-600';
+      document.getElementById('footAllowFatigue').textContent = `${state.fatigueLimit}%`;
+
+      const tbody = document.getElementById('fatigueTableBody');
+      tbody.innerHTML = '';
+      res.rows.forEach((r, idx) => {
+        const isSel = idx === state.selectedRowIdx;
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition ${isSel ? 'bg-red-50/90 ring-1 ring-inset ring-red-300' : 'hover:bg-slate-50'}`;
+        const badgeType = r.type === 'T'
+          ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">T</span>'
+          : '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">S</span>';
+        const fatDisplay = r.fatiguePct === Infinity ? '<span class="text-red-600 font-bold">เกินเกณฑ์</span>'
+          : r.allowNum === Infinity ? '<span class="text-slate-400">-</span>'
+          : `<span class="font-bold ${r.fatiguePct > 30 ? 'text-red-600' : 'text-slate-800'}">${r.fatiguePct.toFixed(1)}</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2 px-2 font-bold text-slate-900 border-r border-slate-100">${r.weight.toFixed(1)} ${badgeType}</td>
+          <td class="py-2 px-2 text-slate-700 border-r border-slate-100">${r.passesTotal.toLocaleString('en-US')}</td>
+          <td class="py-2 px-2 font-semibold text-slate-800 border-r border-slate-100">${r.loadImpact.toFixed(1)}</td>
+          <td class="py-2 px-2 font-bold text-slate-900 border-r border-slate-100">${r.stress.toFixed(1)}</td>
+          <td class="py-2 px-2 font-semibold ${r.sr >= 0.51 ? 'text-red-600' : 'text-emerald-700'} border-r border-slate-100">${r.sr.toFixed(2)}</td>
+          <td class="py-2 px-2 text-slate-700 border-r border-slate-100">${r.allowText}</td>
+          <td class="py-2 px-2">${fatDisplay}</td>
+        `;
+        tr.addEventListener('click', () => {
+          state.selectedRowIdx = idx;
+          state.chartType = r.type;
+          updateAll();
+          document.getElementById('chartSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        tbody.appendChild(tr);
+      });
+
+      // Render active PCA chart & trace selected row
+      renderPcaChart(res);
+    }
+
+    // =========================================================================
+    // RENDER INTERACTIVE PCA DESIGN CHART (SVG)
+    // =========================================================================
+    function buildCurvePath(type, dInch) {
+      const pts = [];
+      for (let s = 250; s <= 600; s += 5) {
+        const u = evalCurveU(type, dInch, s);
+        if (u <= 10.02) pts.push([uToX(u), stressToY(s)]);
+        else {
+          const sR = solveStressFromU(type, dInch, 10.0);
+          if (sR >= 250 && sR <= 600) pts.push([uToX(10.0), stressToY(sR)]);
+          break;
+        }
+      }
+      return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    }
+
+    function renderPcaChart(res) {
+      const type = state.chartType;
+      const bS = document.getElementById('btnChartSingle');
+      const bT = document.getElementById('btnChartTandem');
+      if (type === 'S') {
+        bS.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm';
+        bT.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        document.getElementById('chartHeaderTitle').textContent = 'รูปที่ 9.4 PCA Design Chart (2509) สำหรับเพลาเดี่ยว (Single Axle)';
+      } else {
+        bT.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-white shadow-sm';
+        bS.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        document.getElementById('chartHeaderTitle').textContent = 'รูปที่ 9.5 PCA Design Chart (2509) สำหรับเพลาคู่ (Tandem Axle)';
+      }
+
+      const gStatic = document.getElementById('layerStaticChart');
+      gStatic.innerHTML = '';
+
+      // 1. Top Grid
+      for (let i = 0; i <= 10; i++) {
+        const x = uToX(i);
+        gStatic.appendChild(el('line', { x1: x, y1: CHART.topY, x2: x, y2: CHART.botY, stroke: (i === 0 || i === 10) ? '#334155' : '#94a3b8', 'stroke-width': (i === 0 || i === 10) ? '1.4' : '0.8' }));
+      }
+      const rightLabels = [18, 21, 25, 28, 32, 35, 39, 42];
+      for (let r = 0; r <= 7; r++) {
+        const s = 250 + r * 50;
+        const y = stressToY(s);
+        gStatic.appendChild(el('line', { x1: CHART.leftX, y1: y, x2: CHART.rightX, y2: y, stroke: (r === 0 || r === 7) ? '#334155' : '#94a3b8', 'stroke-width': (r === 0 || r === 7) ? '1.4' : '0.8' }));
+        gStatic.appendChild(el('text', { x: CHART.leftX - 10, y: y + 4, 'text-anchor': 'end', fill: '#1e293b', 'font-size': '13', 'font-weight': '600', class: 'svg-chart-text' }, String(s)));
+        gStatic.appendChild(el('text', { x: CHART.rightX + 10, y: y + 4, 'text-anchor': 'start', fill: '#1e293b', 'font-size': '13', 'font-weight': '600', class: 'svg-chart-text' }, String(rightLabels[r])));
+      }
+      gStatic.appendChild(el('text', { x: 42, y: 290, transform: 'rotate(-90 42 290)', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '15', 'font-weight': '700', class: 'svg-chart-text' }, 'ความเค้น (ปอนด์/ตร. นิ้ว)'));
+      gStatic.appendChild(el('text', { x: 902, y: 290, transform: 'rotate(-90 902 290)', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '15', 'font-weight': '700', class: 'svg-chart-text' }, 'ความเค้น (กก./ตร.ซม.)'));
+
+      // 2. Thickness Curves
+      const gCurves = el('g', { 'clip-path': 'url(#topGraphClip)' });
+      for (let d = 4; d <= 12; d += 0.5) {
+        const isSolid = Number.isInteger(d);
+        gCurves.appendChild(el('path', {
+          d: buildCurvePath(type, d), fill: 'none',
+          stroke: isSolid ? '#0f172a' : '#475569',
+          'stroke-width': isSolid ? '1.8' : '1.15',
+          'stroke-dasharray': isSolid ? 'none' : '6 4'
+        }));
+      }
+      gStatic.appendChild(gCurves);
+
+      // Curve labels
+      const labelSpecs = [
+        { d: 4, s: 530, t: '4" (10)' }, { d: 5, s: 505, t: '5" (12.5)' }, { d: 6, s: 480, t: '6" (15)' },
+        { d: 7, s: 455, t: '7" (17.5)' }, { d: 8, s: 430, t: '8" (20)' }, { d: 9, s: 405, t: '9" (22.5)' },
+        { d: 10, s: 380, t: '10" (25)' }, { d: 11, s: 355, t: '11" (27.5)' }, { d: 12, s: 325, t: '12" (30 ซม.)' }
+      ];
+      labelSpecs.forEach(({ d, s, t }) => {
+        const x = uToX(evalCurveU(type, d, s));
+        const y = stressToY(s);
+        gStatic.appendChild(el('text', {
+          x: d === 12 ? x + 42 : x, y: y + 4, 'text-anchor': 'middle',
+          fill: '#0f172a', 'font-size': '12', 'font-weight': '700', filter: 'url(#textHalo)', class: 'svg-chart-text'
+        }, t));
+      });
+
+      // 3. Lower Nomograph (k lines & slanted load lines)
+      const kVals = [
+        { pci: 600, kg: '16.8' }, { pci: 400, kg: '11.2' }, { pci: 300, kg: '8.4' },
+        { pci: 200, kg: '5.6' }, { pci: 150, kg: '4.2' }, { pci: 100, kg: '2.8' },
+        { pci: 75, kg: '2.1' }, { pci: 50, kg: '1.4' }
+      ];
+      const yOfK = (pci) => CHART.nomoTopY + (type === 'S' ? tkWestergaard(pci) : kyLog(pci)) * CHART.nomoHeight;
+      const uOfPK = (pKips, pci) => {
+        if (type === 'S') {
+          const ut = interpAnchors(SINGLE_U_TOP, pKips), ub = interpAnchors(SINGLE_U_BOT, pKips);
+          return ut + tkWestergaard(pci) * (ub - ut);
+        } else {
+          const ut = 0.70 + ((pKips - 20) / 80) * 4.20, ub = 2.28 + ((pKips - 20) / 80) * 7.70;
+          return ut + kyLog(pci) * (ub - ut);
+        }
+      };
+
+      const pMin = type === 'S' ? 10 : 20, pMax = type === 'S' ? 50 : 100, pStep = type === 'S' ? 2 : 4, pMajor = type === 'S' ? 10 : 20;
+
+      kVals.forEach(({ pci, kg }) => {
+        const y = yOfK(pci);
+        const x1 = uToX(uOfPK(pMin, pci)), x2 = uToX(uOfPK(pMax, pci));
+        gStatic.appendChild(el('line', { x1, y1: y, x2, y2: y, stroke: (pci === 600 || pci === 50) ? '#0f172a' : '#475569', 'stroke-width': (pci === 600 || pci === 50) ? '1.5' : '0.9' }));
+        gStatic.appendChild(el('text', { x: x1 - 10, y: y + 4, 'text-anchor': 'end', fill: '#1e293b', 'font-size': '12', 'font-weight': '600', class: 'svg-chart-text' }, String(pci)));
+        gStatic.appendChild(el('text', { x: x2 + 10, y: y + 4, 'text-anchor': 'start', fill: '#1e293b', 'font-size': '12', 'font-weight': '600', class: 'svg-chart-text' }, kg));
+      });
+
+      const majorTonsSingle = { 10: '4.5', 20: '9', 30: '14', 40: '18', 50: '23' };
+      for (let p = pMin; p <= pMax; p += pStep) {
+        const isMaj = p % pMajor === 0;
+        const x1 = uToX(uOfPK(p, 600)), x2 = uToX(uOfPK(p, 50));
+        gStatic.appendChild(el('line', { x1, y1: CHART.nomoTopY, x2, y2: CHART.nomoBotY, stroke: isMaj ? '#0f172a' : '#64748b', 'stroke-width': isMaj ? '1.4' : '0.85' }));
+        if (isMaj) {
+          gStatic.appendChild(el('text', { x: x1, y: CHART.nomoTopY - 12, 'text-anchor': 'middle', fill: '#334155', 'font-size': '12', 'font-weight': '700', class: 'svg-chart-text' }, String(p)));
+          gStatic.appendChild(el('text', { x: x2 + 4, y: CHART.nomoBotY + 38, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '12.5', 'font-weight': '700', class: 'svg-chart-text' }, String(p)));
+          const tonLbl = type === 'S' ? majorTonsSingle[p] : String(Math.round(p * 0.45));
+          gStatic.appendChild(el('text', { x: x2 + 4, y: CHART.nomoBotY + 62, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '12.5', 'font-weight': '700', class: 'svg-chart-text' }, tonLbl));
+        } else {
+          gStatic.appendChild(el('text', { x: x2, y: CHART.nomoBotY + 18, 'text-anchor': 'middle', fill: '#64748b', 'font-size': '10.5', class: 'svg-chart-text' }, String(p)));
+        }
+      }
+
+      gStatic.appendChild(el('text', { x: 74, y: 710, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '13', 'font-weight': '700', class: 'svg-chart-text' }, 'k (ปอนด์/ลบ.นิ้ว)'));
+      gStatic.appendChild(el('text', { x: 700, y: 655, 'text-anchor': 'start', fill: '#0f172a', 'font-size': '13', 'font-weight': '700', class: 'svg-chart-text' }, 'k (กก./ลบ.ซม.)'));
+      gStatic.appendChild(el('text', { x: 195, y: CHART.nomoBotY + 38, 'text-anchor': 'end', fill: '#0f172a', 'font-size': '12.5', 'font-weight': '600', class: 'svg-chart-text' }, '(ปอนด์ × 10³)'));
+      gStatic.appendChild(el('text', { x: 195, y: CHART.nomoBotY + 62, 'text-anchor': 'end', fill: '#0f172a', 'font-size': '12.5', 'font-weight': '600', class: 'svg-chart-text' }, '(ตัน)'));
+      gStatic.appendChild(el('text', { x: 540, y: CHART.nomoBotY + 95, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '15', 'font-weight': '700', class: 'svg-chart-text' }, type === 'S' ? 'น้ำหนักเพลาเดี่ยว' : 'น้ำหนักเพลาคู่'));
+      gStatic.appendChild(el('text', { x: 470, y: 958, 'text-anchor': 'middle', fill: '#1e293b', 'font-size': '14', 'font-weight': '700', class: 'svg-chart-text' },
+        type === 'S' ? 'รูปที่ 9.4  PCA Design Chart, (2509) สำหรับเพลาเดี่ยว' : 'รูปที่ 9.5  PCA Design Chart, (2509) สำหรับเพลาคู่'));
+
+      // 4. Dynamic Red Tracing Line for Selected Row (matching chartType, or fallback)
+      const gDyn = document.getElementById('layerDynamicTrace');
+      gDyn.innerHTML = '';
+
+      let targetRow = res.rows[state.selectedRowIdx];
+      if (!targetRow || targetRow.type !== type) {
+        targetRow = res.rows.find((r) => r.type === type);
+      }
+      if (!targetRow) {
+        document.getElementById('chartTraceSubtitle').textContent = 'ไม่มีแถวข้อมูลสำหรับชนิดเพลานี้ในตาราง';
+        return;
+      }
+
+      const c = targetRow.calc;
+      document.getElementById('chartTraceSubtitle').textContent =
+        `กำลังแสดงเส้นอ่านค่า: น้ำหนักเพลา×แรงกระแทก = ${targetRow.loadImpact.toFixed(1)} ตัน • k = ${res.k.toFixed(1)} กก./ลบ.ซม. • d = ${res.dCm.toFixed(1)} ซม. → ความเค้น = ${targetRow.stress.toFixed(1)} กก./ตร.ซม. (${targetRow.stressPsi.toFixed(0)} psi)`;
+
+      const xStart = uToX(c.uBot), yStart = CHART.nomoBotY;
+      const xK = uToX(c.uVal), yK = yOfK(c.kPci);
+      const clampedS = Math.max(250, Math.min(600, c.stressPsi));
+      const yS = stressToY(clampedS);
+
+      // Slanted segment
+      gDyn.appendChild(el('line', { x1: xStart, y1: yStart, x2: xK, y2: yK, stroke: '#dc2626', 'stroke-width': '2.4', 'stroke-dasharray': '7 4' }));
+      gDyn.appendChild(el('line', { x1: xStart, y1: yStart, x2: (xStart + xK) / 2, y2: (yStart + yK) / 2, stroke: 'transparent', 'stroke-width': '2', 'marker-end': 'url(#arrowRed)' }));
+      // Vertical segment
+      gDyn.appendChild(el('line', { x1: xK, y1: yK, x2: xK, y2: yS, stroke: '#dc2626', 'stroke-width': '2.4', 'stroke-dasharray': '7 4' }));
+      gDyn.appendChild(el('line', { x1: xK, y1: yK, x2: xK, y2: (yK + yS) / 2, stroke: 'transparent', 'stroke-width': '2', 'marker-end': 'url(#arrowRed)' }));
+
+      // Horizontal branches if in range
+      if (c.stressPsi >= 250 && c.stressPsi <= 600) {
+        gDyn.appendChild(el('line', { x1: xK, y1: yS, x2: CHART.leftX, y2: yS, stroke: '#dc2626', 'stroke-width': '2.4', 'stroke-dasharray': '7 4', 'marker-end': 'url(#arrowRed)' }));
+        gDyn.appendChild(el('line', { x1: xK, y1: yS, x2: CHART.rightX, y2: yS, stroke: '#dc2626', 'stroke-width': '2.4', 'stroke-dasharray': '7 4', 'marker-end': 'url(#arrowRed)' }));
+
+        // Left & Right Badges
+        gDyn.appendChild(el('rect', { x: CHART.leftX - 58, y: yS - 11, width: 54, height: 22, rx: 6, fill: '#dc2626' }));
+        gDyn.appendChild(el('text', { x: CHART.leftX - 31, y: yS + 4, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '11.5', 'font-weight': '700', class: 'svg-chart-text' }, c.stressPsi.toFixed(0)));
+        gDyn.appendChild(el('rect', { x: CHART.rightX + 4, y: yS - 11, width: 54, height: 22, rx: 6, fill: '#dc2626' }));
+        gDyn.appendChild(el('text', { x: CHART.rightX + 31, y: yS + 4, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': '11.5', 'font-weight': '700', class: 'svg-chart-text' }, targetRow.stress.toFixed(1)));
+      }
+
+      [[xStart, yStart, 5], [xK, yK, 5.5], [xK, yS, 6]].forEach(([cx, cy, r]) => {
+        gDyn.appendChild(el('circle', { cx, cy, r, fill: '#dc2626', stroke: '#ffffff', 'stroke-width': '2' }));
+      });
+    }
+
+    // =========================================================================
+    // FACTORY TABLE & REFERENCE MODAL RENDERERS
+    // =========================================================================
+    function renderFactoryTable() {
+      const tbody = document.getElementById('facTableBody');
+      tbody.innerHTML = '';
+      state.factoryRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-1.5 px-2.5">
+            <select data-idx="${idx}" class="fac-type rounded border border-slate-200 bg-white px-2 py-1 text-xs font-semibold outline-none">
+              <option value="S" ${row.type === 'S' ? 'selected' : ''}>เพลาเดี่ยว (S)</option>
+              <option value="T" ${row.type === 'T' ? 'selected' : ''}>เพลาคู่ (T)</option>
+            </select>
+          </td>
+          <td class="py-1.5 px-2.5 text-right">
+            <input type="number" min="1" max="40" step="0.1" value="${row.weight}" data-idx="${idx}"
+              class="fac-weight w-20 rounded border border-slate-200 px-2 py-1 text-right font-bold outline-none" />
+          </td>
+          <td class="py-1.5 px-2.5 text-right">
+            <input type="number" min="0" max="5000" step="1" value="${row.passes}" data-idx="${idx}"
+              class="fac-passes w-20 rounded border border-slate-200 px-2 py-1 text-right font-bold outline-none" />
+          </td>
+          <td class="py-1.5 px-2 text-center">
+            <button type="button" data-del="${idx}" class="fac-del text-slate-400 hover:text-red-600 font-bold px-1">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.fac-type').forEach((s) => s.addEventListener('change', (e) => {
+        state.factoryRows[parseInt(e.target.dataset.idx, 10)].type = e.target.value; updateAll();
+      }));
+      tbody.querySelectorAll('.fac-weight').forEach((inp) => inp.addEventListener('input', (e) => {
+        state.factoryRows[parseInt(e.target.dataset.idx, 10)].weight = Math.max(0, parseFloat(e.target.value) || 0); updateAll();
+      }));
+      tbody.querySelectorAll('.fac-passes').forEach((inp) => inp.addEventListener('input', (e) => {
+        state.factoryRows[parseInt(e.target.dataset.idx, 10)].passes = Math.max(0, parseFloat(e.target.value) || 0); updateAll();
+      }));
+      tbody.querySelectorAll('.fac-del').forEach((b) => b.addEventListener('click', (e) => {
+        state.factoryRows.splice(parseInt(e.target.dataset.del, 10), 1); renderFactoryTable(); updateAll();
+      }));
+    }
+
+    function populateReferenceModal() {
+      const m91 = document.getElementById('modalTable91');
+      Object.entries(TABLE_9_1).forEach(([sr, n]) => {
+        const d = document.createElement('div');
+        d.className = 'flex justify-between px-2.5 py-1 rounded bg-slate-50 border border-slate-200';
+        d.innerHTML = `<span class="font-bold text-slate-800">${sr}</span><span class="text-slate-600">${n.toLocaleString('en-US')}</span>`;
+        m91.appendChild(d);
+      });
+
+      const m92 = document.getElementById('modalTable92');
+      TABLE_9_2_RAW.forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-1.5 px-3">${r.range}</td><td class="py-1.5 px-3 font-semibold">${r.mid.toFixed(1)}</td><td class="py-1.5 px-3">${r.s !== null ? r.s.toFixed(1) : '-'}</td><td class="py-1.5 px-3">${r.t !== null ? r.t.toFixed(1) : '-'}</td>`;
+        m92.appendChild(tr);
+      });
+
+      const m93 = document.getElementById('modalTable93');
+      Object.entries(TABLE_9_3).forEach(([g, v]) => {
+        if (g === '0') return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-1.5 px-2 font-semibold">${g}%</td><td class="py-1.5 px-2">${v.y20.toFixed(1)}</td><td class="py-1.5 px-2">${v.y40.toFixed(1)}</td>`;
+        m93.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // EXPORT PNG & INITIALIZATION
+    // =========================================================================
+    function exportChartPng() {
+      const svgEl = document.getElementById('pcaChartSvg');
+      let source = new XMLSerializer().serializeToString(svgEl);
+      if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 940 * 2; canvas.height = 990 * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = state.chartType === 'S' ? 'pca-fig9-4-single.png' : 'pca-fig9-5-tandem.png';
+        a.href = canvas.toDataURL('image/png');
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      };
+      img.src = url;
+    }
+
+    function setThickness(val) {
+      const clamped = Math.max(10, Math.min(30, val));
+      document.getElementById('inD').value = clamped.toFixed(1);
+      document.getElementById('sliderD').value = clamped.toFixed(1);
+      updateAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateReferenceModal();
+      renderFactoryTable();
+      updateAll();
+
+      // Thickness controls
+      document.getElementById('sliderD').addEventListener('input', (e) => setThickness(parseFloat(e.target.value)));
+      document.getElementById('inD').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value); if (!isNaN(v)) { document.getElementById('sliderD').value = v; updateAll(); }
+      });
+      document.getElementById('btnDMinus').addEventListener('click', () => setThickness((parseFloat(document.getElementById('inD').value) || 17.5) - 0.5));
+      document.getElementById('btnDPlus').addEventListener('click', () => setThickness((parseFloat(document.getElementById('inD').value) || 17.5) + 0.5));
+      document.getElementById('btnAutoD').addEventListener('click', () => {
+        for (let d = 10.0; d <= 30.0; d += 0.5) {
+          if (computeDesign(d).isPass) { setThickness(d); return; }
+        }
+        setThickness(30.0);
+      });
+
+      // Material inputs
+      ['inMR', 'inK', 'inImpact', 'inAdt', 'inPctTruck', 'facYears', 'facGrowth'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateAll);
+      });
+      document.getElementById('selGrowth').addEventListener('change', updateAll);
+      document.getElementById('selSoilK').addEventListener('change', (e) => {
+        if (e.target.value) { document.getElementById('inK').value = e.target.value; updateAll(); }
+      });
+
+      // Fatigue Limit toggle
+      const setLim = (lim) => {
+        state.fatigueLimit = lim;
+        document.getElementById('btnLim125').className = lim === 125 ? 'py-1 rounded-md text-xs font-bold bg-slate-900 text-white shadow-sm' : 'py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900';
+        document.getElementById('btnLim100').className = lim === 100 ? 'py-1 rounded-md text-xs font-bold bg-slate-900 text-white shadow-sm' : 'py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900';
+        updateAll();
+      };
+      document.getElementById('btnLim125').addEventListener('click', () => setLim(125));
+      document.getElementById('btnLim100').addEventListener('click', () => setLim(100));
+
+      // Design Life toggle
+      const setLife = (yr) => {
+        state.designLife = yr;
+        document.getElementById('btnLife20').className = yr === 20 ? 'py-1 rounded text-xs font-bold bg-slate-900 text-white shadow-sm' : 'py-1 rounded text-xs font-bold text-slate-600 hover:text-slate-900';
+        document.getElementById('btnLife40').className = yr === 40 ? 'py-1 rounded text-xs font-bold bg-slate-900 text-white shadow-sm' : 'py-1 rounded text-xs font-bold text-slate-600 hover:text-slate-900';
+        updateAll();
+      };
+      document.getElementById('btnLife20').addEventListener('click', () => setLife(20));
+      document.getElementById('btnLife40').addEventListener('click', () => setLife(40));
+
+      // Traffic Mode Tabs
+      const setTrafficTab = (m) => {
+        state.trafficMode = m;
+        state.selectedRowIdx = 0;
+        document.getElementById('tabTextbook').className = m === 'textbook' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm' : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+        document.getElementById('tabFactory').className = m === 'factory' ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-slate-900 shadow-sm' : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white';
+        document.getElementById('panelTextbook').classList.toggle('hidden', m !== 'textbook');
+        document.getElementById('panelFactory').classList.toggle('hidden', m !== 'factory');
+        updateAll();
+      };
+      document.getElementById('tabTextbook').addEventListener('click', () => setTrafficTab('textbook'));
+      document.getElementById('tabFactory').addEventListener('click', () => setTrafficTab('factory'));
+
+      // Factory Presets
+      const FAC_PRESETS = {
+        '22w': [{ type: 'S', weight: 5.5, mult: 1 }, { type: 'T', weight: 20.0, mult: 1 }, { type: 'T', weight: 16.7, mult: 1.5 }],
+        '18w': [{ type: 'S', weight: 5.0, mult: 1 }, { type: 'T', weight: 20.0, mult: 2 }],
+        '10w': [{ type: 'S', weight: 5.0, mult: 1 }, { type: 'T', weight: 20.0, mult: 1 }],
+        '6w':  [{ type: 'S', weight: 4.0, mult: 1 }, { type: 'S', weight: 11.0, mult: 1 }]
+      };
+      document.querySelectorAll('.btn-fac-preset').forEach((b) => b.addEventListener('click', () => {
+        const cnt = Math.max(1, parseInt(document.getElementById('facPresetCount').value, 10) || 10);
+        FAC_PRESETS[b.dataset.fpreset].forEach((p) => {
+          const ex = state.factoryRows.find((r) => r.type === p.type && Math.abs(r.weight - p.weight) < 0.05);
+          if (ex) ex.passes += Math.round(cnt * p.mult);
+          else state.factoryRows.push({ type: p.type, weight: p.weight, passes: Math.round(cnt * p.mult) });
+        });
+        renderFactoryTable(); updateAll();
+      }));
+      document.getElementById('btnAddFacRow').addEventListener('click', () => {
+        state.factoryRows.push({ type: 'T', weight: 18.0, passes: 10 }); renderFactoryTable(); updateAll();
+      });
+      document.getElementById('btnClearFacRows').addEventListener('click', () => {
+        state.factoryRows = []; renderFactoryTable(); updateAll();
+      });
+
+      // Chart Tabs & Export
+      document.getElementById('btnChartSingle').addEventListener('click', () => { state.chartType = 'S'; updateAll(); });
+      document.getElementById('btnChartTandem').addEventListener('click', () => { state.chartType = 'T'; updateAll(); });
+      document.getElementById('btnExportPng').addEventListener('click', exportChartPng);
+
+      // Load Example 9.1
+      document.getElementById('btnLoadEx91').addEventListener('click', () => {
+        setTrafficTab('textbook');
+        document.getElementById('inAdt').value = 400;
+        document.getElementById('inPctTruck').value = 20;
+        document.getElementById('selGrowth').value = '2';
+        setLife(40);
+        document.getElementById('inMR').value = 46;
+        document.getElementById('inK').value = 4.5;
+        document.getElementById('selSoilK').value = '';
+        document.getElementById('inImpact').value = '1.20';
+        setLim(125);
+        state.selectedRowIdx = 0;
+        state.chartType = 'T';
+        setThickness(17.5);
+      });
+
+      // Modal
+      const modal = document.getElementById('refModal');
+      document.getElementById('btnOpenRefModal').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('btnCloseRefModal').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    });
+  </script>
+</body>
+</html>
